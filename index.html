@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Web Terminal</title>
+
+  <style>
+    body {
+      font-family: monospace;
+      background-color: #1e1e1e;
+      color: #00ff00;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+
+    #input-line {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+    }
+
+    #prompt {
+      margin-right: 5px;
+    }
+
+    #input {
+      flex: 1;
+      border: none;
+      background: none;
+      font-family: monospace;
+      font-size: 16px;
+      color: #00ff00;
+      outline: none;
+    }
+
+    #output {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="input-line">
+    <span id="prompt">&gt;</span>
+    <input id="input" type="text" placeholder="Enter command..." autofocus>
+  </div>
+
+  <div id="output"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+      const input = document.getElementById("input");
+      const output = document.getElementById("output");
+
+      const LOGIN = "Administrator221";
+      const PASSWORD = "P@ssword2015$";
+      let loggedIn = false;
+
+      let vpnStarted = false;
+      let vpnInterval = null;
+      let sysAppleStarted = false;
+
+      function scrollBottom() {
+        output.scrollTop = output.scrollHeight;
+      }
+
+      function print(text) {
+        output.innerHTML += `<div>${text}</div>`;
+        requestAnimationFrame(scrollBottom);
+      }
+
+      function ok(text) { print("[OK] " + text); }
+      function err(text) { print("[ERROR] " + text); }
+
+      function rand(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function randIP() {
+        return `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+      }
+
+      const vpnLogs = [
+        "Encrypting traffic",
+        "Generating RSA keys",
+        "Handshake completed",
+        "Routing packets",
+        "Verifying certificates",
+        "Updating firewall rules",
+        "Securing tunnel",
+        "Latency check passed",
+        "Packet integrity verified",
+        "Session renewed"
+      ];
+
+      function startVPN(count) {
+        if (!loggedIn) return err("Access denied. Please login first.");
+
+        vpnStarted = true;
+        ok("VPN starting...");
+
+        let i = 0;
+        vpnInterval = setInterval(() => {
+          if (i >= count) {
+            clearInterval(vpnInterval);
+            vpnInterval = null;
+            ok("VPN fully operational.");
+            return;
+          }
+          print(`[VPN] ${rand(vpnLogs)} | IP ${randIP()}`);
+          i++;
+        }, 5);
+      }
+
+      const appleLogs = [
+        "Loading Apple kernel",
+        "Initializing system drivers",
+        "Mounting APFS volumes",
+        "Checking Secure Enclave",
+        "Verifying system integrity",
+        "Loading Apple frameworks",
+        "Starting core services"
+      ];
+
+      const appleFinal = [
+        "Starting Apple services",
+        "Connecting Apple ID",
+        "Syncing iCloud data",
+        "Apple system ready"
+      ];
+
+      function startSysApple() {
+        if (!loggedIn) return err("Access denied.");
+
+        sysAppleStarted = true;
+        ok("Starting sys-apple...");
+
+        let i = 0;
+        const a = setInterval(() => {
+          if (i >= 500) {
+            clearInterval(a);
+            let j = 0;
+            const b = setInterval(() => {
+              if (j >= 50) {
+                clearInterval(b);
+                ok("Apple system boot complete.");
+                return;
+              }
+              print("[APPLE] " + rand(appleFinal));
+              j++;
+            }, 5);
+            return;
+          }
+          print("[APPLE] " + rand(appleLogs));
+          i++;
+        }, 5);
+      }
+
+      function hack(ip) {
+        if (!sysAppleStarted)
+          return err("start sys-apple first");
+
+        if (!ip)
+          return err("Usage: hack [IP]");
+
+        if (!vpnStarted)
+          return err("YOU HAVE BEEN HACKED! Connection was not protected.");
+
+        const stolen = Math.floor(Math.random()*999999);
+        ok(`Target ${ip} compromised`);
+        print(`Stolen data: ${stolen} MB`);
+      }
+
+      function help() {
+        print("Available commands:");
+        print(" help");
+        print(" login [user] [password]");
+        print(" logout");
+        print(" clear");
+        print(" stop");
+        print(" reset");
+        print(" start VPN");
+        print(" refresh VPN");
+        print(" shutdown VPN");
+        print(" start sys-apple");
+        print(" hack [IP]");
+      }
+
+      function handle(cmd) {
+        if (!cmd) return;
+        print("> " + cmd);
+
+        const p = cmd.split(" ");
+
+        if (p[0] === "help") return help();
+
+        if (p[0] === "login") {
+          if (p[1] === LOGIN && p[2] === PASSWORD) {
+            loggedIn = true;
+            ok("Login successful.");
+          } else err("Invalid credentials.");
+          return;
+        }
+
+        if (p[0] === "logout") { loggedIn = false; ok("Logged out."); return; }
+        if (p[0] === "clear") { output.innerHTML = ""; return; }
+
+        if (p[0] === "stop") {
+          if (vpnInterval) clearInterval(vpnInterval);
+          vpnInterval = null;
+          ok("Processes stopped.");
+          return;
+        }
+
+        if (p[0] === "reset") {
+          if (vpnInterval) clearInterval(vpnInterval);
+          vpnInterval = null;
+          output.innerHTML = "";
+          ok("System reset.");
+          return;
+        }
+
+        if (p[0] === "start" && p[1] === "VPN") return startVPN(2000);
+        if (p[0] === "refresh" && p[1] === "VPN") return startVPN(500);
+        if (p[0] === "shutdown" && p[1] === "VPN") { vpnStarted=false; ok("VPN off."); return; }
+        if (p[0] === "start" && p[1] === "sys-apple") return startSysApple();
+        if (p[0] === "hack") return hack(p[1]);
+
+        err("Unknown command. Type help.");
+      }
+
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          handle(input.value.trim());
+          input.value = "";
+        }
+      });
+
+    });
+  </script>
+
+</body>
+</html>
